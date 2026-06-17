@@ -24,13 +24,11 @@ app.get("/api/hello", function (req, res) {
   res.json({ greeting: "hello API" });
 });
 
-app.get("/api/whoami", (req, res) => {
-  const ipAddress;
+app.get("/api/whoami", async (req, res) => {
   // Fetching IP address using ipify API
-  fetch("https://ipify.org")
-    .then((response) => response.json())
-    .then((data) => (ipAdress = data.ip))
-    .catch((error) => console.error("Error fetching IP:", error));
+  const response = await fetch("https://ipify.org");
+  const data = response.json();
+  const ipAddress = data.ip;
 
   const language = navigator.language || navigator.languages[0];
   const software = navigator.userAgent;
