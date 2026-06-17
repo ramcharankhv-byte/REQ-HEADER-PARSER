@@ -25,20 +25,25 @@ app.get("/api/hello", function (req, res) {
 });
 
 app.get("/api/whoami", async (req, res) => {
-  // Fetching IP address using ipify API
-  const response = await fetch("https://ipify.org");
-  const data = response.json();
-  const ipAddress = data.ip;
+  try {
+    const ipAddress =
+      req.headers["x-forwarded-for"]?.split(",")[0] || req.socket.remoteAddress;
 
-  const language = navigator.language || navigator.languages[0];
-  const software = navigator.userAgent;
+    // 2. Read headers instead of using the browser 'navigator' API
+    const language = req.headers["accept-language"];
+    const software = req.headers["user-agent"];
 
-  return res.json({
-    ipaddress: ipAddress,
-    language: language,
-    software: software,
-  });
+    return res.json({
+      ipaddress: ipAddress,
+      language: language,
+      software: software,
+    });
+  } catch (error) {
+    console.error("Error processing request:", error);
+    return res.status(500).json({ error: "Internal Server Error" });
+  }
 });
+
 // listen for requests :)
 var listener = app.listen(process.env.PORT || 3000, function () {
   console.log("Your app is listening on port " + listener.address().port);
